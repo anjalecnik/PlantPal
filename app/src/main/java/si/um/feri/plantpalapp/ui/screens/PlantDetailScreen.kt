@@ -1,0 +1,114 @@
+package si.um.feri.plantpalapp.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import si.um.feri.plantpalapp.viewmodel.PlantViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlantDetailScreen(
+    viewModel: PlantViewModel,
+    plantId: Int,
+    onNavigateBack: () -> Unit
+) {
+    val plant by viewModel.getById(plantId).collectAsStateWithLifecycle(initialValue = null)
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Podrobnosti rastline") },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Nazaj"
+                        )
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            plant?.let { p ->
+                val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = p.name,
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+
+                        Text(
+                            text = p.species,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        HorizontalDivider()
+
+                        DetailRow("Zalivanje", "Vsakih ${p.wateringFrequencyDays} dni")
+                        DetailRow("Nazadnje zalita", dateFormat.format(Date(p.lastWateredDate)))
+                        DetailRow("Ustvarjeno", dateFormat.format(Date(p.createdAt)))
+                        DetailRow("Opombe", if (p.notes.isBlank()) "-" else p.notes)
+                    }
+                }
+            } ?: run {
+                Text("Rastlina ni najdena.")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+}

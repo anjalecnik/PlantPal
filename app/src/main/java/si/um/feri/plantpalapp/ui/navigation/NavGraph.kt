@@ -1,0 +1,100 @@
+package si.um.feri.plantpalapp.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import si.um.feri.plantpalapp.ui.screens.AddPlantScreen
+import si.um.feri.plantpalapp.ui.screens.PlantDetailScreen
+import si.um.feri.plantpalapp.ui.screens.PlantListScreen
+import si.um.feri.plantpalapp.viewmodel.PlantViewModel
+
+object Routes {
+    const val ADD_PLANT = "add_plant"
+    const val PLANT_LIST = "plant_list"
+    const val PLANT_DETAIL = "plant_detail"
+    const val EDIT_PLANT = "edit_plant"
+}
+
+@Composable
+fun PlantNavHost(
+    navController: NavHostController,
+    viewModel: PlantViewModel
+) {
+    NavHost(
+        navController = navController,
+        startDestination = Routes.PLANT_LIST
+    ) {
+        composable(Routes.PLANT_LIST) {
+            PlantListScreen(
+                viewModel = viewModel,
+                onAddPlantClick = {
+                    navController.navigate(Routes.ADD_PLANT)
+                },
+                onPlantClick = { id ->
+                    navController.navigate("${Routes.PLANT_DETAIL}/$id")
+                },
+                onEditPlantClick = { id ->
+                    navController.navigate("${Routes.EDIT_PLANT}/$id")
+                }
+            )
+        }
+
+        composable(Routes.ADD_PLANT) {
+            AddPlantScreen(
+                viewModel = viewModel,
+                onPlantSaved = { id ->
+                    navController.navigate("${Routes.PLANT_DETAIL}/$id")
+                },
+                onNavigateToList = {
+                    navController.navigate(Routes.PLANT_LIST)
+                }
+            )
+        }
+
+        composable(
+            route = "${Routes.PLANT_DETAIL}/{plantId}",
+            arguments = listOf(
+                navArgument("plantId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
+
+            PlantDetailScreen(
+                viewModel = viewModel,
+                plantId = plantId,
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = "${Routes.EDIT_PLANT}/{plantId}",
+            arguments = listOf(
+                navArgument("plantId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
+
+            AddPlantScreen(
+                viewModel = viewModel,
+                plantId = plantId,
+                onPlantSaved = { id ->
+                    navController.navigate("${Routes.PLANT_DETAIL}/$id") {
+                        popUpTo(Routes.PLANT_LIST)
+                    }
+                },
+                onNavigateToList = {
+                    navController.popBackStack()
+                }
+            )
+        }
+    }
+}
