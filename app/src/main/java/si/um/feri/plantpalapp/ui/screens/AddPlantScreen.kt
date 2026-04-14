@@ -11,9 +11,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import si.um.feri.plantpalapp.data.Plant
+import si.um.feri.plantpalapp.ui.theme.SurfaceDarkSecondary
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 
 @Composable
@@ -63,71 +67,75 @@ fun AddPlantScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = if (plantId == null) "Dodaj rastlino" else "Uredi rastlino",
-            style = MaterialTheme.typography.headlineMedium
+            text = if (plantId == null) "Add Plant" else "Edit Plant",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary
         )
+
+        Text(
+            text = "Create a clean plant card like in the garden view.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        Card(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                PlantInput(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        nameError = false
+                    },
+                    label = "Plant name",
+                    isError = nameError,
+                    errorText = "Name is required"
+                )
+
+                PlantInput(
+                    value = species,
+                    onValueChange = {
+                        species = it
+                        speciesError = false
+                    },
+                    label = "Species",
+                    isError = speciesError,
+                    errorText = "Species is required"
+                )
+
+                PlantInput(
+                    value = wateringFrequencyDays,
+                    onValueChange = {
+                        wateringFrequencyDays = it
+                        wateringError = false
+                    },
+                    label = "Water every how many days?",
+                    isError = wateringError,
+                    errorText = "Enter valid number of days",
+                    keyboardType = KeyboardType.Number
+                )
+
+                PlantInput(
+                    value = notes,
+                    onValueChange = { notes = it },
+                    label = "Notes",
+                    minLines = 3
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
-
-        OutlinedTextField(
-            value = name,
-            onValueChange = {
-                name = it
-                nameError = false
-            },
-            label = { Text("Ime rastline") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = nameError,
-            supportingText = {
-                if (nameError) Text("Ime je obvezno")
-            }
-        )
-
-        OutlinedTextField(
-            value = species,
-            onValueChange = {
-                species = it
-                speciesError = false
-            },
-            label = { Text("Vrsta rastline") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            isError = speciesError,
-            supportingText = {
-                if (speciesError) Text("Vrsta je obvezna")
-            }
-        )
-
-        OutlinedTextField(
-            value = wateringFrequencyDays,
-            onValueChange = {
-                wateringFrequencyDays = it
-                wateringError = false
-            },
-            label = { Text("Zalivanje na koliko dni") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            isError = wateringError,
-            supportingText = {
-                if (wateringError) Text("Vnesi veljavno število dni")
-            }
-        )
-
-        OutlinedTextField(
-            value = notes,
-            onValueChange = { notes = it },
-            label = { Text("Opombe") },
-            modifier = Modifier.fillMaxWidth(),
-            minLines = 3
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
 
         Button(
             onClick = {
@@ -147,20 +155,17 @@ fun AddPlantScreen(
                         lastWateredDate = System.currentTimeMillis(),
                         notes = notes.trim()
                     )
-
                     viewModel.insert(newPlant) { newId ->
                         onPlantSaved(newId)
                     }
                 } else {
                     val oldPlant = existingPlant ?: return@Button
-
                     val updatedPlant = oldPlant.copy(
                         name = name.trim(),
                         species = species.trim(),
                         wateringFrequencyDays = wateringDays!!,
                         notes = notes.trim()
                     )
-
                     viewModel.update(updatedPlant) {
                         onPlantSaved(updatedPlant.id)
                     }
@@ -168,14 +173,46 @@ fun AddPlantScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (plantId == null) "Shrani rastlino" else "Posodobi rastlino")
+            Text(if (plantId == null) "Save Plant" else "Update Plant")
         }
 
         OutlinedButton(
             onClick = onNavigateToList,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Seznam rastlin")
+            Text("Back to My Garden")
         }
     }
+}
+
+@Composable
+private fun PlantInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    isError: Boolean = false,
+    errorText: String = "",
+    minLines: Int = 1,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = minLines == 1,
+        minLines = minLines,
+        isError = isError,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        supportingText = {
+            if (isError) Text(errorText)
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = SurfaceDarkSecondary,
+            unfocusedContainerColor = SurfaceDarkSecondary,
+            focusedBorderColor = SurfaceDarkSecondary,
+            unfocusedBorderColor = SurfaceDarkSecondary
+        ),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth()
+    )
 }

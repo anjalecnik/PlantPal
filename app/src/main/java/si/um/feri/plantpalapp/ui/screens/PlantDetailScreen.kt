@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
@@ -27,6 +28,7 @@ import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +42,7 @@ fun PlantDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Podrobnosti rastline") },
+                title = { Text("Plant Details") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -56,41 +58,47 @@ fun PlantDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
+                .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             plant?.let { p ->
                 val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+                val daysSinceWatering = TimeUnit.MILLISECONDS.toDays(
+                    System.currentTimeMillis() - p.lastWateredDate
+                ).toInt()
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
                             text = p.name,
-                            style = MaterialTheme.typography.headlineSmall
+                            style = MaterialTheme.typography.headlineMedium
                         )
 
                         Text(
                             text = p.species,
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         HorizontalDivider()
 
-                        DetailRow("Zalivanje", "Vsakih ${p.wateringFrequencyDays} dni")
-                        DetailRow("Nazadnje zalita", dateFormat.format(Date(p.lastWateredDate)))
-                        DetailRow("Ustvarjeno", dateFormat.format(Date(p.createdAt)))
-                        DetailRow("Opombe", if (p.notes.isBlank()) "-" else p.notes)
+                        DetailRow("Water every", "${p.wateringFrequencyDays} days")
+                        DetailRow("Last watered", dateFormat.format(Date(p.lastWateredDate)))
+                        DetailRow("Days since watering", "$daysSinceWatering")
+                        DetailRow("Created", dateFormat.format(Date(p.createdAt)))
+                        DetailRow("Notes", if (p.notes.isBlank()) "-" else p.notes)
                     }
                 }
-            } ?: run {
-                Text("Rastlina ni najdena.")
-            }
+            } ?: Text("Plant not found.")
         }
     }
 }

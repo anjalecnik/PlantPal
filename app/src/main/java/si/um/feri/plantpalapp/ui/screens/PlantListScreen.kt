@@ -1,31 +1,53 @@
 package si.um.feri.plantpalapp.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import si.um.feri.plantpalapp.data.Plant
+import si.um.feri.plantpalapp.ui.theme.SurfaceDarkSecondary
+import si.um.feri.plantpalapp.ui.theme.WarningOrange
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 @Composable
 fun PlantListScreen(
@@ -35,46 +57,73 @@ fun PlantListScreen(
     onEditPlantClick: (Int) -> Unit
 ) {
     val plants by viewModel.allPlants.collectAsStateWithLifecycle()
+    var query by remember { mutableStateOf("") }
+
+    val filteredPlants = plants.filter {
+        it.name.contains(query, ignoreCase = true) ||
+                it.species.contains(query, ignoreCase = true)
+    }
 
     Scaffold(
         floatingActionButton = {
-            Button(onClick = onAddPlantClick) {
-                Text("+ Dodaj")
+            FloatingActionButton(
+                onClick = onAddPlantClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(Icons.Default.AddCircleOutline, contentDescription = "Dodaj rastlino")
             }
         }
     ) { paddingValues ->
-        if (plants.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Ni še dodanih rastlin.",
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                Text(
-                    text = "Dodaj svojo prvo rastlino.",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(plants) { plant ->
-                    PlantListItem(
-                        plant = plant,
-                        onClick = { onPlantClick(plant.id) },
-                        onEditClick = { onEditPlantClick(plant.id) },
-                        onDeleteClick = { viewModel.delete(plant) }
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = "My Garden",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Search plants") },
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = null)
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(22.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = SurfaceDarkSecondary,
+                    unfocusedContainerColor = SurfaceDarkSecondary,
+                    focusedBorderColor = SurfaceDarkSecondary,
+                    unfocusedBorderColor = SurfaceDarkSecondary
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            if (filteredPlants.isEmpty()) {
+                EmptyPlantsState(onAddPlantClick = onAddPlantClick)
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 100.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(filteredPlants) { plant ->
+                        PlantCard(
+                            plant = plant,
+                            onClick = { onPlantClick(plant.id) },
+                            onEditClick = { onEditPlantClick(plant.id) },
+                            onDeleteClick = { viewModel.delete(plant) }
+                        )
+                    }
                 }
             }
         }
@@ -82,52 +131,132 @@ fun PlantListScreen(
 }
 
 @Composable
-private fun PlantListItem(
+private fun EmptyPlantsState(onAddPlantClick: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(28.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            Text(
+                text = "No plants yet",
+                style = MaterialTheme.typography.titleLarge
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Add your first plant to start your garden.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(onClick = onAddPlantClick) {
+                Text("Get Started")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlantCard(
     plant: Plant,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
-    val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+    val daysLate = daysSince(plant.lastWateredDate) - plant.wateringFrequencyDays
+    val wateringText = if (daysLate > 0) "${daysLate}d late" else "On time"
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = plant.name,
-                style = MaterialTheme.typography.titleLarge
-            )
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                verticalAlignment = Alignment.Top
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = plant.name.take(1).uppercase(),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
-            Text(
-                text = plant.species,
-                style = MaterialTheme.typography.bodyLarge
-            )
+                Spacer(modifier = Modifier.width(16.dp))
 
-            Text(
-                text = "Nazadnje zalita: ${dateFormat.format(Date(plant.lastWateredDate))}",
-                style = MaterialTheme.typography.bodyMedium
-            )
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = plant.name,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = plant.species,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-            Text(
-                text = "Na ${plant.wateringFrequencyDays} dni",
-                style = MaterialTheme.typography.bodyMedium
-            )
+                IconButton(onClick = onEditClick) {
+                    Icon(Icons.Default.MoreHoriz, contentDescription = "More")
+                }
+            }
 
-            androidx.compose.foundation.layout.Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = wateringText,
+                    color = if (daysLate > 0) WarningOrange else MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Text(
+                    text = "Every ${plant.wateringFrequencyDays}d",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 TextButton(onClick = onEditClick) {
-                    Text("Uredi")
+                    Text("Edit")
                 }
                 TextButton(onClick = onDeleteClick) {
-                    Text("Izbriši")
+                    Text("Delete")
                 }
             }
         }
     }
+}
+
+private fun daysSince(timestamp: Long): Int {
+    val diff = System.currentTimeMillis() - timestamp
+    return TimeUnit.MILLISECONDS.toDays(diff).toInt()
 }

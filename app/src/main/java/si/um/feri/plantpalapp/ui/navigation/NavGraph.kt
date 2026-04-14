@@ -12,8 +12,8 @@ import si.um.feri.plantpalapp.ui.screens.PlantListScreen
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 
 object Routes {
+    const val MY_PLANTS = "my_plants"
     const val ADD_PLANT = "add_plant"
-    const val PLANT_LIST = "plant_list"
     const val PLANT_DETAIL = "plant_detail"
     const val EDIT_PLANT = "edit_plant"
 }
@@ -25,9 +25,9 @@ fun PlantNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.PLANT_LIST
+        startDestination = Routes.MY_PLANTS
     ) {
-        composable(Routes.PLANT_LIST) {
+        composable(Routes.MY_PLANTS) {
             PlantListScreen(
                 viewModel = viewModel,
                 onAddPlantClick = {
@@ -49,7 +49,10 @@ fun PlantNavHost(
                     navController.navigate("${Routes.PLANT_DETAIL}/$id")
                 },
                 onNavigateToList = {
-                    navController.navigate(Routes.PLANT_LIST)
+                    navController.navigate(Routes.MY_PLANTS) {
+                        popUpTo(Routes.MY_PLANTS) { inclusive = false }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -57,9 +60,7 @@ fun PlantNavHost(
         composable(
             route = "${Routes.PLANT_DETAIL}/{plantId}",
             arguments = listOf(
-                navArgument("plantId") {
-                    type = NavType.IntType
-                }
+                navArgument("plantId") { type = NavType.IntType }
             )
         ) { backStackEntry ->
             val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
@@ -67,18 +68,14 @@ fun PlantNavHost(
             PlantDetailScreen(
                 viewModel = viewModel,
                 plantId = plantId,
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 
         composable(
             route = "${Routes.EDIT_PLANT}/{plantId}",
             arguments = listOf(
-                navArgument("plantId") {
-                    type = NavType.IntType
-                }
+                navArgument("plantId") { type = NavType.IntType }
             )
         ) { backStackEntry ->
             val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
@@ -88,7 +85,7 @@ fun PlantNavHost(
                 plantId = plantId,
                 onPlantSaved = { id ->
                     navController.navigate("${Routes.PLANT_DETAIL}/$id") {
-                        popUpTo(Routes.PLANT_LIST)
+                        popUpTo(Routes.MY_PLANTS)
                     }
                 },
                 onNavigateToList = {
