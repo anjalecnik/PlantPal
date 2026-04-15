@@ -36,6 +36,7 @@ import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 fun AddPlantScreen(
     viewModel: PlantViewModel,
     plantId: Int? = null,
+    prefilledSpecies: String = "",
     onPlantSaved: (Int) -> Unit,
     onNavigateToList: () -> Unit
 ) {
@@ -46,7 +47,7 @@ fun AddPlantScreen(
     }
 
     var name by remember { mutableStateOf("") }
-    var species by remember { mutableStateOf("") }
+    var species by remember { mutableStateOf(prefilledSpecies) }
     var wateringFrequencyDays by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
 
@@ -54,12 +55,15 @@ fun AddPlantScreen(
     var speciesError by remember { mutableStateOf(false) }
     var wateringError by remember { mutableStateOf(false) }
 
-    LaunchedEffect(existingPlant) {
-        existingPlant?.let { plant ->
+    LaunchedEffect(existingPlant, prefilledSpecies) {
+        if (existingPlant != null) {
+            val plant = existingPlant!!
             name = plant.name
             species = plant.species
             wateringFrequencyDays = plant.wateringFrequencyDays.toString()
             notes = plant.notes
+        } else if (prefilledSpecies.isNotBlank()) {
+            species = prefilledSpecies
         }
     }
 

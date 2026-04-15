@@ -54,7 +54,8 @@ fun PlantListScreen(
     viewModel: PlantViewModel,
     onAddPlantClick: () -> Unit,
     onPlantClick: (Int) -> Unit,
-    onEditPlantClick: (Int) -> Unit
+    onEditPlantClick: (Int) -> Unit,
+    onGetStartedClick: () -> Unit
 ) {
     val plants by viewModel.allPlants.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
@@ -110,7 +111,7 @@ fun PlantListScreen(
             Spacer(modifier = Modifier.height(18.dp))
 
             if (filteredPlants.isEmpty()) {
-                EmptyPlantsState(onAddPlantClick = onAddPlantClick)
+                EmptyPlantsState(onGetStartedClick = onGetStartedClick)
             } else {
                 LazyColumn(
                     contentPadding = PaddingValues(bottom = 100.dp),
@@ -131,7 +132,7 @@ fun PlantListScreen(
 }
 
 @Composable
-private fun EmptyPlantsState(onAddPlantClick: () -> Unit) {
+private fun EmptyPlantsState(onGetStartedClick: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -146,11 +147,11 @@ private fun EmptyPlantsState(onAddPlantClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Add your first plant to start your garden.",
+                text = "Start by taking a photo of your plant.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
-            TextButton(onClick = onAddPlantClick) {
+            TextButton(onClick = onGetStartedClick) {
                 Text("Get Started")
             }
         }

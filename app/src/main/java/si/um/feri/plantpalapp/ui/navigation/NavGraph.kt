@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import si.um.feri.plantpalapp.ui.screens.AddPlantScreen
+import si.um.feri.plantpalapp.ui.screens.DiagnoseScreen
 import si.um.feri.plantpalapp.ui.screens.PlantDetailScreen
 import si.um.feri.plantpalapp.ui.screens.PlantListScreen
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
@@ -14,6 +15,7 @@ import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 object Routes {
     const val MY_PLANTS = "my_plants"
     const val ADD_PLANT = "add_plant"
+    const val DIAGNOSE = "diagnose"
     const val PLANT_DETAIL = "plant_detail"
     const val EDIT_PLANT = "edit_plant"
 }
@@ -38,20 +40,48 @@ fun PlantNavHost(
                 },
                 onEditPlantClick = { id ->
                     navController.navigate("${Routes.EDIT_PLANT}/$id")
+                },
+                onGetStartedClick = {
+                    navController.navigate(Routes.DIAGNOSE)
                 }
             )
         }
 
-        composable(Routes.ADD_PLANT) {
+        composable(
+            route = "${Routes.ADD_PLANT}?species={species}",
+            arguments = listOf(
+                navArgument("species") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = true
+                }
+            )
+        ) { backStackEntry ->
+            val recognizedSpecies = backStackEntry.arguments?.getString("species").orEmpty()
+
             AddPlantScreen(
                 viewModel = viewModel,
+                prefilledSpecies = recognizedSpecies,
                 onPlantSaved = { id ->
                     navController.navigate("${Routes.PLANT_DETAIL}/$id")
                 },
                 onNavigateToList = {
+                    navController.navigate(Routes.MY_PLANTS)
+                }
+            )
+        }
+
+        composable(Routes.DIAGNOSE) {
+            DiagnoseScreen(
+                onNavigateToPlants = {
                     navController.navigate(Routes.MY_PLANTS) {
                         popUpTo(Routes.MY_PLANTS) { inclusive = false }
                         launchSingleTop = true
+                    }
+                },
+                onConfirmRecognition = { species ->
+                    navController.navigate("${Routes.ADD_PLANT}?species=$species") {
+                        popUpTo(Routes.DIAGNOSE)
                     }
                 }
             )
@@ -60,7 +90,9 @@ fun PlantNavHost(
         composable(
             route = "${Routes.PLANT_DETAIL}/{plantId}",
             arguments = listOf(
-                navArgument("plantId") { type = NavType.IntType }
+                navArgument("plantId") {
+                    type = NavType.IntType
+                }
             )
         ) { backStackEntry ->
             val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
@@ -68,14 +100,18 @@ fun PlantNavHost(
             PlantDetailScreen(
                 viewModel = viewModel,
                 plantId = plantId,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
             )
         }
 
         composable(
             route = "${Routes.EDIT_PLANT}/{plantId}",
             arguments = listOf(
-                navArgument("plantId") { type = NavType.IntType }
+                navArgument("plantId") {
+                    type = NavType.IntType
+                }
             )
         ) { backStackEntry ->
             val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
