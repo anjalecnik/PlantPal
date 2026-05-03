@@ -8,4 +8,8 @@ class DiagnosisRepository(
     suspend fun classify(bitmap: Bitmap): PlantRecognitionResult {
         return classifier.classify(bitmap)
     }
+
+    fun close() {
+        classifier.close()
+    }
 }

@@ -1,23 +1,28 @@
 package si.um.feri.plantpalapp.ui.screens
 
 import android.Manifest
-import android.graphics.Bitmap
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -29,14 +34,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import si.um.feri.plantpalapp.viewmodel.DiagnosisViewModel
-import androidx.compose.runtime.setValue
+import java.io.File
 
 @Composable
 fun DiagnoseScreen(
@@ -44,6 +53,7 @@ fun DiagnoseScreen(
     onNavigateToPlants: () -> Unit,
     onConfirmRecognition: (String) -> Unit
 ) {
+    val context = LocalContext.current
     val capturedBitmap by viewModel.capturedBitmap.collectAsStateWithLifecycle()
     val result by viewModel.result.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
@@ -51,24 +61,30 @@ fun DiagnoseScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     var launchedCamera by remember { mutableStateOf(false) }
+    var pendingImageUri by remember { mutableStateOf<Uri?>(null) }
 
     val takePictureLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicturePreview()
-    ) { bitmap: Bitmap? ->
-        viewModel.setCapturedBitmap(bitmap)
-        if (bitmap != null) {
-            viewModel.classifyCapturedImage()
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            pendingImageUri?.let { uri ->
+                viewModel.loadAndClassifyFromUri(context, uri)
+            }
         }
+    }
+
+    fun launchCamera() {
+        val imageFile = File(context.cacheDir, "plant_images/plant_${System.currentTimeMillis()}.jpg")
+            .also { it.parentFile?.mkdirs() }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile)
+        pendingImageUri = uri
+        takePictureLauncher.launch(uri)
     }
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            takePictureLauncher.launch(null)
-        } else {
-            viewModel.setError("Kamera permission je bila zavrnjena.")
-        }
+        if (granted) launchCamera() else viewModel.setError("Dovoljenje za kamero je bilo zavrnjeno.")
     }
 
     LaunchedEffect(Unit) {
@@ -100,6 +116,33 @@ fun DiagnoseScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
 
+            if (!viewModel.isModelAvailable) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = "Model ni naložen. Dodaj plant_classifier.tflite v assets/ mapo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                }
+            }
+
             if (capturedBitmap != null) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -107,7 +150,7 @@ fun DiagnoseScreen(
                 ) {
                     Image(
                         bitmap = capturedBitmap!!.asImageBitmap(),
-                        contentDescription = "Captured plant image",
+                        contentDescription = "Zajeta slika rastline",
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(240.dp),
@@ -117,8 +160,13 @@ fun DiagnoseScreen(
             }
 
             if (isLoading) {
-                CircularProgressIndicator()
-                Text("Prepoznavam rastlino ...")
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    Text("Prepoznavam rastlino ...")
+                }
             }
 
             result?.let { recognition ->
@@ -134,25 +182,26 @@ fun DiagnoseScreen(
                             text = "Rezultat prepoznave",
                             style = MaterialTheme.typography.titleLarge
                         )
-
-                        Text("Species: ${recognition.label}")
+                        Text(
+                            text = recognition.label,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                         Text("Zanesljivost: ${(recognition.confidence * 100).toInt()}%")
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Button(
-                            onClick = {
-                                onConfirmRecognition(recognition.label)
-                            },
+                            onClick = { onConfirmRecognition(recognition.label) },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Potrdi")
+                            Text("Potrdi – dodaj rastlino")
                         }
 
                         OutlinedButton(
                             onClick = {
                                 viewModel.clearResult()
-                                takePictureLauncher.launch(null)
+                                launchCamera()
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -162,12 +211,29 @@ fun DiagnoseScreen(
                 }
             }
 
+            // Pokaži napako stalno (ne samo v snackbaru)
+            if (!error.isNullOrBlank() && !isLoading && result == null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer
+                    )
+                ) {
+                    Text(
+                        text = "Napaka: $error",
+                        modifier = Modifier.padding(12.dp),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
             if (!isLoading && result == null) {
                 OutlinedButton(
-                    onClick = { takePictureLauncher.launch(null) },
+                    onClick = { launchCamera() },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Odpri kamero ponovno")
+                    Text(if (capturedBitmap != null) "Slikaj ponovno" else "Odpri kamero")
                 }
 
                 OutlinedButton(
