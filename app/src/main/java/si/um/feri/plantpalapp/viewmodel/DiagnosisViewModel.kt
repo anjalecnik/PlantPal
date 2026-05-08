@@ -87,6 +87,22 @@ class DiagnosisViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    // Shrani bitmap iz pomnilnika v trajno shrambo (filesDir/plant_images/).
+    // Vrne absolutno pot datoteke ali null ob napaki.
+    fun saveImagePermanently(context: Context): String? {
+        val bitmap = _capturedBitmap.value ?: return null
+        return try {
+            val dir = java.io.File(context.filesDir, "plant_images").also { it.mkdirs() }
+            val file = java.io.File(dir, "plant_${System.currentTimeMillis()}.jpg")
+            file.outputStream().use { out ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out)
+            }
+            file.absolutePath
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     fun clearResult() {
         _result.value = null
         _error.value = null

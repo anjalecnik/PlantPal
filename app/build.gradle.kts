@@ -77,22 +77,6 @@ dependencies {
     // Ikone
     implementation("androidx.compose.material:material-icons-extended")
 
-    // CameraX (za zajem slike)
-    val cameraXVersion = "1.4.1"
-    implementation("androidx.camera:camera-core:$cameraXVersion")
-    implementation("androidx.camera:camera-camera2:$cameraXVersion")
-    implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
-    implementation("androidx.camera:camera-view:$cameraXVersion")
-
-    // Guava (potrebna za CameraX ProcessCameraProvider)
-    implementation("com.google.guava:guava:33.3.1-android")
-
-    // ML Kit Text Recognition (OCR deluje lokalno na napravi)
-    implementation("com.google.mlkit:text-recognition:16.0.1")
-
-    // Coroutines za .await() na ML Kit Task objektih
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
-
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     // TFLite Task Vision za lokalno klasifikacijo rastlin (3.5 MB model, memory-mapped)

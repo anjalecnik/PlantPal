@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import si.um.feri.plantpalapp.viewmodel.DiagnosisViewModel
 import java.io.File
 
@@ -51,7 +55,7 @@ import java.io.File
 fun DiagnoseScreen(
     viewModel: DiagnosisViewModel = viewModel(),
     onNavigateToPlants: () -> Unit,
-    onConfirmRecognition: (String) -> Unit
+    onConfirmRecognition: (species: String, imagePath: String?) -> Unit
 ) {
     val context = LocalContext.current
     val capturedBitmap by viewModel.capturedBitmap.collectAsStateWithLifecycle()
@@ -60,6 +64,7 @@ fun DiagnoseScreen(
     val error by viewModel.error.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var launchedCamera by remember { mutableStateOf(false) }
     var pendingImageUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -192,7 +197,14 @@ fun DiagnoseScreen(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Button(
-                            onClick = { onConfirmRecognition(recognition.label) },
+                            onClick = {
+                                scope.launch {
+                                    val imagePath = withContext(Dispatchers.IO) {
+                                        viewModel.saveImagePermanently(context)
+                                    }
+                                    onConfirmRecognition(recognition.label, imagePath)
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("Potrdi – dodaj rastlino")

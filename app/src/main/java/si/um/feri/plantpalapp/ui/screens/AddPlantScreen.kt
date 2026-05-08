@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -22,21 +23,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import si.um.feri.plantpalapp.data.Plant
 import si.um.feri.plantpalapp.ui.theme.SurfaceDarkSecondary
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 
 @Composable
 fun AddPlantScreen(
     viewModel: PlantViewModel,
     plantId: Int? = null,
     prefilledSpecies: String = "",
+    prefilledImageUri: String = "",
     onPlantSaved: (Int) -> Unit,
     onNavigateToList: () -> Unit
 ) {
@@ -85,6 +95,27 @@ fun AddPlantScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium
         )
+
+        // Prikaži sliko iz kamere če je na voljo
+        val effectiveImageUri = prefilledImageUri.ifBlank { existingPlant?.imageUri.orEmpty() }
+        if (effectiveImageUri.isNotBlank()) {
+            val bitmap by produceState<android.graphics.Bitmap?>(null, effectiveImageUri) {
+                value = withContext(Dispatchers.IO) {
+                    BitmapFactory.decodeFile(effectiveImageUri)
+                }
+            }
+            bitmap?.let {
+                Image(
+                    bitmap = it.asImageBitmap(),
+                    contentDescription = "Slika rastline",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(20.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
+        }
 
         Card(
             shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
@@ -155,6 +186,7 @@ fun AddPlantScreen(
                     val newPlant = Plant(
                         name = name.trim(),
                         species = species.trim(),
+                        imageUri = prefilledImageUri.ifBlank { null },
                         wateringFrequencyDays = wateringDays!!,
                         lastWateredDate = System.currentTimeMillis(),
                         notes = notes.trim()
@@ -169,6 +201,7 @@ fun AddPlantScreen(
                         species = species.trim(),
                         wateringFrequencyDays = wateringDays!!,
                         notes = notes.trim()
+                        // imageUri se ohrani iz obstoječe rastline
                     )
                     viewModel.update(updatedPlant) {
                         onPlantSaved(updatedPlant.id)

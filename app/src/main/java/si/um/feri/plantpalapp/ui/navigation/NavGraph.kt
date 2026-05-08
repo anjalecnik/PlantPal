@@ -1,5 +1,6 @@
 package si.um.feri.plantpalapp.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -48,9 +49,14 @@ fun PlantNavHost(
         }
 
         composable(
-            route = "${Routes.ADD_PLANT}?species={species}",
+            route = "${Routes.ADD_PLANT}?species={species}&imageUri={imageUri}",
             arguments = listOf(
                 navArgument("species") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = true
+                },
+                navArgument("imageUri") {
                     type = NavType.StringType
                     defaultValue = ""
                     nullable = true
@@ -58,10 +64,12 @@ fun PlantNavHost(
             )
         ) { backStackEntry ->
             val recognizedSpecies = backStackEntry.arguments?.getString("species").orEmpty()
+            val imageUri = backStackEntry.arguments?.getString("imageUri").orEmpty()
 
             AddPlantScreen(
                 viewModel = viewModel,
                 prefilledSpecies = recognizedSpecies,
+                prefilledImageUri = imageUri,
                 onPlantSaved = { id ->
                     navController.navigate("${Routes.PLANT_DETAIL}/$id")
                 },
@@ -79,8 +87,12 @@ fun PlantNavHost(
                         launchSingleTop = true
                     }
                 },
-                onConfirmRecognition = { species ->
-                    navController.navigate("${Routes.ADD_PLANT}?species=$species") {
+                onConfirmRecognition = { species, imagePath ->
+                    val encodedSpecies = Uri.encode(species)
+                    val encodedImage = Uri.encode(imagePath ?: "")
+                    navController.navigate(
+                        "${Routes.ADD_PLANT}?species=$encodedSpecies&imageUri=$encodedImage"
+                    ) {
                         popUpTo(Routes.DIAGNOSE)
                     }
                 }

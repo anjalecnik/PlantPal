@@ -1,12 +1,21 @@
 package si.um.feri.plantpalapp.ui.screens
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
@@ -66,6 +75,26 @@ fun PlantDetailScreen(
                 val daysSinceWatering = TimeUnit.MILLISECONDS.toDays(
                     System.currentTimeMillis() - p.lastWateredDate
                 ).toInt()
+
+                // Slika rastline (če je bila posneta)
+                if (!p.imageUri.isNullOrBlank()) {
+                    val bitmap by produceState<android.graphics.Bitmap?>(null, p.imageUri) {
+                        value = withContext(Dispatchers.IO) {
+                            BitmapFactory.decodeFile(p.imageUri)
+                        }
+                    }
+                    bitmap?.let {
+                        Image(
+                            bitmap = it.asImageBitmap(),
+                            contentDescription = "Slika rastline",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp)
+                                .clip(RoundedCornerShape(20.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
+                }
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
