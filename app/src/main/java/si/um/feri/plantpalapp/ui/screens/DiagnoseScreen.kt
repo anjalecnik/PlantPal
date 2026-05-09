@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import si.um.feri.plantpalapp.R
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -89,7 +91,7 @@ fun DiagnoseScreen(
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) launchCamera() else viewModel.setError("Dovoljenje za kamero je bilo zavrnjeno.")
+        if (granted) launchCamera() else viewModel.setError(context.getString(R.string.camera_permission_denied))
     }
 
     LaunchedEffect(Unit) {
@@ -117,7 +119,7 @@ fun DiagnoseScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Prepoznavanje rastlin",
+                text = stringResource(R.string.diagnose_title),
                 style = MaterialTheme.typography.headlineMedium
             )
 
@@ -140,7 +142,7 @@ fun DiagnoseScreen(
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "Model ni naložen. Dodaj plant_classifier.tflite v assets/ mapo.",
+                            text = stringResource(R.string.model_not_loaded),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -170,7 +172,7 @@ fun DiagnoseScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    Text("Prepoznavam rastlino ...")
+                    Text(stringResource(R.string.recognizing))
                 }
             }
 
@@ -184,7 +186,7 @@ fun DiagnoseScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Rezultat prepoznave",
+                            text = stringResource(R.string.recognition_result),
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
@@ -192,7 +194,7 @@ fun DiagnoseScreen(
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Text("Zanesljivost: ${(recognition.confidence * 100).toInt()}%")
+                        Text(stringResource(R.string.confidence, (recognition.confidence * 100).toInt()))
 
                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -207,7 +209,7 @@ fun DiagnoseScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Potrdi – dodaj rastlino")
+                            Text(stringResource(R.string.btn_confirm_add))
                         }
 
                         OutlinedButton(
@@ -217,7 +219,7 @@ fun DiagnoseScreen(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Zavrni in slikaj ponovno")
+                            Text(stringResource(R.string.btn_reject_retake))
                         }
                     }
                 }
@@ -245,14 +247,14 @@ fun DiagnoseScreen(
                     onClick = { launchCamera() },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(if (capturedBitmap != null) "Slikaj ponovno" else "Odpri kamero")
+                    Text(if (capturedBitmap != null) stringResource(R.string.btn_retake) else stringResource(R.string.btn_open_camera))
                 }
 
                 OutlinedButton(
                     onClick = onNavigateToPlants,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Nazaj")
+                    Text(stringResource(R.string.btn_back))
                 }
             }
         }

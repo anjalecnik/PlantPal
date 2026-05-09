@@ -1,3 +1,87 @@
 <resources>
-    <string name="app_name">Plant Pal App</string>
+    <string name="app_name">PlantPal</string>
+    <string name="app_tagline">Your plant care assistant</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_my_plants">My Plants</string>
+
+    <!-- Home screen -->
+    <string name="home_no_plants_title">No plants yet</string>
+    <string name="home_no_plants_body">Add your first plant by scanning it with the camera.</string>
+    <string name="home_scan_plant">Scan a Plant</string>
+    <string name="home_add_manually">Add Manually</string>
+    <string name="home_needs_watering">Needs watering</string>
+    <string name="home_upcoming">Upcoming (next 3 days)</string>
+    <string name="home_all_caught_up">All caught up!</string>
+    <string name="home_all_on_schedule">All plants are on schedule ✓</string>
+    <string name="home_no_watering_needed">No watering needed in the next 3 days.</string>
+    <string name="home_water_button">Water</string>
+    <string name="home_overdue_days">%1$d day(s) overdue</string>
+    <string name="home_in_days">in %1$d day(s)</string>
+    <string name="home_plants_need_watering">%1$d plant(s) need watering!</string>
+    <string name="home_plants_count">%1$d plant(s) in your garden</string>
+
+    <!-- Plant list screen -->
+    <string name="my_garden">My Garden</string>
+    <string name="search_plants">Search plants</string>
+    <string name="add_plant">Add Plant</string>
+    <string name="no_plants_yet">No plants yet</string>
+    <string name="no_plants_body">Start by taking a photo of your plant.</string>
+    <string name="get_started">Get Started</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_delete">Delete</string>
+    <string name="watering_on_time">On time</string>
+    <string name="watering_late">%1$dd late</string>
+    <string name="every_n_days">Every %1$dd</string>
+
+    <!-- Plant detail screen -->
+    <string name="plant_details">Plant Details</string>
+    <string name="back">Back</string>
+    <string name="water_every">Water every</string>
+    <string name="last_watered">Last watered</string>
+    <string name="days_since_watering">Days since watering</string>
+    <string name="added_on">Added on</string>
+    <string name="notes">Notes</string>
+    <string name="about_species">About this species</string>
+    <string name="loading_info">Loading information…</string>
+    <string name="source_wikipedia">Source: Wikipedia</string>
+    <string name="btn_retry">Retry</string>
+    <string name="plant_not_found">Plant not found.</string>
+
+    <!-- Add / Edit plant screen -->
+    <string name="add_plant_title">Add Plant</string>
+    <string name="edit_plant_title">Edit Plant</string>
+    <string name="add_plant_subtitle">Create a clean plant card like in the garden view.</string>
+    <string name="plant_name_label">Plant name</string>
+    <string name="plant_name_error">Name is required</string>
+    <string name="species_label">Species</string>
+    <string name="species_error">Species is required</string>
+    <string name="watering_freq_label">Water every how many days?</string>
+    <string name="watering_freq_error">Enter valid number of days</string>
+    <string name="notes_label">Notes</string>
+    <string name="btn_save_plant">Save Plant</string>
+    <string name="btn_update_plant">Update Plant</string>
+    <string name="btn_back_to_garden">Back to My Garden</string>
+
+    <!-- Diagnose screen -->
+    <string name="diagnose_title">Plant Recognition</string>
+    <string name="model_not_loaded">Model not loaded. Add plant_classifier.tflite to the assets/ folder.</string>
+    <string name="recognizing">Recognizing plant…</string>
+    <string name="recognition_result">Recognition result</string>
+    <string name="confidence">Confidence: %1$d%%</string>
+    <string name="btn_confirm_add">Confirm – add plant</string>
+    <string name="btn_reject_retake">Reject and retake photo</string>
+    <string name="btn_open_camera">Open camera</string>
+    <string name="btn_retake">Retake photo</string>
+    <string name="btn_back">Back</string>
+    <string name="error_prefix">Error: %1$s</string>
+    <string name="camera_permission_denied">Camera permission was denied.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Watering Reminders</string>
+    <string name="notification_channel_desc">Daily reminders to water your plants</string>
+    <string name="notification_single_title">%1$s needs watering!</string>
+    <string name="notification_multi_title">%1$d plants need watering!</string>
 </resources>

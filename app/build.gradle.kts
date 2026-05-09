@@ -74,12 +74,18 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
-    // Ikone
+    // Ikone (extended set - WaterDrop, LocalFlorist, CameraAlt itd.)
     implementation("androidx.compose.material:material-icons-extended")
-
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     // TFLite Task Vision za lokalno klasifikacijo rastlin (3.5 MB model, memory-mapped)
     implementation("org.tensorflow:tensorflow-lite-task-vision:0.4.4")
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
+
+    // WorkManager za opomnik za zalivanje
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+
+    // Retrofit + Gson za REST API (Wikipedia / plant info)
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 }

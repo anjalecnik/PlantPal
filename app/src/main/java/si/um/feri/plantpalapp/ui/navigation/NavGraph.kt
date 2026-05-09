@@ -9,11 +9,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import si.um.feri.plantpalapp.ui.screens.AddPlantScreen
 import si.um.feri.plantpalapp.ui.screens.DiagnoseScreen
+import si.um.feri.plantpalapp.ui.screens.HomeScreen
 import si.um.feri.plantpalapp.ui.screens.PlantDetailScreen
 import si.um.feri.plantpalapp.ui.screens.PlantListScreen
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 
 object Routes {
+    const val HOME = "home"
     const val MY_PLANTS = "my_plants"
     const val ADD_PLANT = "add_plant"
     const val DIAGNOSE = "diagnose"
@@ -28,8 +30,30 @@ fun PlantNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.MY_PLANTS
+        startDestination = Routes.HOME
     ) {
+        composable(Routes.HOME) {
+            HomeScreen(
+                viewModel = viewModel,
+                onNavigateToPlants = {
+                    navController.navigate(Routes.MY_PLANTS) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToScan = {
+                    navController.navigate(Routes.DIAGNOSE) {
+                        launchSingleTop = true
+                    }
+                },
+                onPlantClick = { id ->
+                    navController.navigate("${Routes.PLANT_DETAIL}/$id")
+                },
+                onWaterPlant = { plant ->
+                    viewModel.waterPlant(plant)
+                }
+            )
+        }
+
         composable(Routes.MY_PLANTS) {
             PlantListScreen(
                 viewModel = viewModel,
@@ -82,8 +106,8 @@ fun PlantNavHost(
         composable(Routes.DIAGNOSE) {
             DiagnoseScreen(
                 onNavigateToPlants = {
-                    navController.navigate(Routes.MY_PLANTS) {
-                        popUpTo(Routes.MY_PLANTS) { inclusive = false }
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = false }
                         launchSingleTop = true
                     }
                 },

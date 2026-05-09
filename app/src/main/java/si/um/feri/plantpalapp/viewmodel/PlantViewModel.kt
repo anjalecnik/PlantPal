@@ -49,4 +49,10 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getById(id: Int) = repository.getById(id)
+
+    fun waterPlant(plant: Plant) {
+        viewModelScope.launch {
+            repository.update(plant.copy(lastWateredDate = System.currentTimeMillis()))
+        }
+    }
 }

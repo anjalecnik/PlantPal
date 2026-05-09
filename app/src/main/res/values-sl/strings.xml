@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">PlantPal</string>
+    <string name="app_tagline">Tvoj pomočnik za nego rastlin</string>
+
+    <!-- Spodnja navigacija -->
+    <string name="nav_home">Domov</string>
+    <string name="nav_scan">Skeniranje</string>
+    <string name="nav_my_plants">Moje rastline</string>
+
+    <!-- Domači zaslon -->
+    <string name="home_no_plants_title">Še ni rastlin</string>
+    <string name="home_no_plants_body">Dodaj prvo rastlino tako, da jo poskeniraš s kamero.</string>
+    <string name="home_scan_plant">Skeniraj rastlino</string>
+    <string name="home_add_manually">Dodaj ročno</string>
+    <string name="home_needs_watering">Potrebuje zalivanje</string>
+    <string name="home_upcoming">Prihaja (naslednje 3 dni)</string>
+    <string name="home_all_caught_up">Vse je urejeno!</string>
+    <string name="home_all_on_schedule">Vse rastline so zalivane pravočasno ✓</string>
+    <string name="home_no_watering_needed">V naslednjih 3 dneh zalivanje ni potrebno.</string>
+    <string name="home_water_button">Zalij</string>
+    <string name="home_overdue_days">%1$d dan(i) zamude</string>
+    <string name="home_in_days">čez %1$d dan(i)</string>
+    <string name="home_plants_need_watering">%1$d rastlin(a) potrebuje zalivanje!</string>
+    <string name="home_plants_count">%1$d rastlin(a) v vrtu</string>
+
+    <!-- Zaslon s seznamom rastlin -->
+    <string name="my_garden">Moj vrt</string>
+    <string name="search_plants">Iskanje rastlin</string>
+    <string name="add_plant">Dodaj rastlino</string>
+    <string name="no_plants_yet">Še ni rastlin</string>
+    <string name="no_plants_body">Začni z zajemom fotografije svoje rastline.</string>
+    <string name="get_started">Začni</string>
+    <string name="btn_edit">Uredi</string>
+    <string name="btn_delete">Izbriši</string>
+    <string name="watering_on_time">Pravočasno</string>
+    <string name="watering_late">%1$dd zamude</string>
+    <string name="every_n_days">Vsakih %1$dd</string>
+
+    <!-- Zaslon s podrobnostmi rastline -->
+    <string name="plant_details">Podrobnosti rastline</string>
+    <string name="back">Nazaj</string>
+    <string name="water_every">Zalij vsakih</string>
+    <string name="last_watered">Zadnjič zalivana</string>
+    <string name="days_since_watering">Dni od zadnjega zalivanja</string>
+    <string name="added_on">Dodana dne</string>
+    <string name="notes">Opombe</string>
+    <string name="about_species">O tej vrsti</string>
+    <string name="loading_info">Nalaganje informacij…</string>
+    <string name="source_wikipedia">Vir: Wikipedia</string>
+    <string name="btn_retry">Poskusi znova</string>
+    <string name="plant_not_found">Rastlina ni bila najdena.</string>
+
+    <!-- Zaslon za dodajanje / urejanje rastline -->
+    <string name="add_plant_title">Dodaj rastlino</string>
+    <string name="edit_plant_title">Uredi rastlino</string>
+    <string name="add_plant_subtitle">Ustvari kartico rastline za pogled vrta.</string>
+    <string name="plant_name_label">Ime rastline</string>
+    <string name="plant_name_error">Ime je obvezno</string>
+    <string name="species_label">Vrsta</string>
+    <string name="species_error">Vrsta je obvezna</string>
+    <string name="watering_freq_label">Vsakih koliko dni zalivati?</string>
+    <string name="watering_freq_error">Vnesi veljavno število dni</string>
+    <string name="notes_label">Opombe</string>
+    <string name="btn_save_plant">Shrani rastlino</string>
+    <string name="btn_update_plant">Posodobi rastlino</string>
+    <string name="btn_back_to_garden">Nazaj na moj vrt</string>
+
+    <!-- Zaslon za diagnostiko -->
+    <string name="diagnose_title">Prepoznavanje rastlin</string>
+    <string name="model_not_loaded">Model ni naložen. Dodaj plant_classifier.tflite v mapo assets/.</string>
+    <string name="recognizing">Prepoznavam rastlino…</string>
+    <string name="recognition_result">Rezultat prepoznave</string>
+    <string name="confidence">Zanesljivost: %1$d%%</string>
+    <string name="btn_confirm_add">Potrdi – dodaj rastlino</string>
+    <string name="btn_reject_retake">Zavrni in slikaj znova</string>
+    <string name="btn_open_camera">Odpri kamero</string>
+    <string name="btn_retake">Slikaj znova</string>
+    <string name="btn_back">Nazaj</string>
+    <string name="error_prefix">Napaka: %1$s</string>
+    <string name="camera_permission_denied">Dovoljenje za kamero je bilo zavrnjeno.</string>
+
+    <!-- Obvestila -->
+    <string name="notification_channel_name">Opomniki za zalivanje</string>
+    <string name="notification_channel_desc">Dnevni opomniki za zalivanje rastlin</string>
+    <string name="notification_single_title">%1$s potrebuje zalivanje!</string>
+    <string name="notification_multi_title">%1$d rastlin(a) potrebuje zalivanje!</string>
+</resources>

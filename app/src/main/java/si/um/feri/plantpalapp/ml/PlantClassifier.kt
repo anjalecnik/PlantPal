@@ -107,7 +107,23 @@ class PlantClassifier(private val context: Context) {
             "/m/01z1kdw" to "Agava (Agave)",
             "/m/02wbm"   to "Čaj (Camellia sinensis)",
             "/m/0fbdv"   to "Gerber marjetica (Gerbera)",
-            "/m/02y94w"  to "Orhideja (Phalaenopsis)"
+            "/m/02y94w"  to "Orhideja (Phalaenopsis)",
+
+            // Dodatni MIDi odkritih med testiranjem
+            "/m/0376ws"  to "Krizantema (Chrysanthemum)",
+            "/m/0cn6p"   to "Gardenia (Gardenia jasminoides)",
+            "/m/01f91_"  to "Iris (Iris)",
+            "/m/0fjgya"  to "Vijolica (Viola)",
+            "/m/0f4_f"   to "Mak (Papaver)",
+            "/m/03nksm"  to "Magnolija (Magnolia)",
+            "/m/01xqw"   to "Kamilica (Matricaria)",
+            "/m/0bzjvm"  to "Žajbelj (Salvia officinalis)",
+            "/m/0fw85"   to "Trava (Poaceae)",
+            "/m/04rky"   to "Praproti (Polypodiopsida)",
+            "/m/0gd36"   to "Kaktus (Echinopsis)",
+            "/m/02wv6h"  to "Lovor (Laurus nobilis)",
+            "/m/01nkt"   to "Rožmarin (Salvia rosmarinus)",
+            "/m/0f4_7"   to "Timijan (Thymus)"
         )
     }
 }

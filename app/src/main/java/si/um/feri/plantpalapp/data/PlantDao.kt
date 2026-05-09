@@ -25,4 +25,7 @@ interface PlantDao {
 
     @Query("SELECT * FROM plants WHERE id = :id")
     fun getById(id: Int): Flow<Plant?>
+
+    @Query("SELECT * FROM plants ORDER BY createdAt DESC")
+    suspend fun getAllPlantsList(): List<Plant>
 }
