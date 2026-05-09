@@ -30,11 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import si.um.feri.plantpalapp.R
 import si.um.feri.plantpalapp.data.Plant
 import si.um.feri.plantpalapp.ui.theme.SurfaceDarkSecondary
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
@@ -85,18 +87,18 @@ fun AddPlantScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = if (plantId == null) "Add Plant" else "Edit Plant",
+            text = if (plantId == null) stringResource(R.string.add_plant_title)
+                   else stringResource(R.string.edit_plant_title),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = "Create a clean plant card like in the garden view.",
+            text = stringResource(R.string.add_plant_subtitle),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium
         )
 
-        // Prikaži sliko iz kamere če je na voljo
         val effectiveImageUri = prefilledImageUri.ifBlank { existingPlant?.imageUri.orEmpty() }
         if (effectiveImageUri.isNotBlank()) {
             val bitmap by produceState<android.graphics.Bitmap?>(null, effectiveImageUri) {
@@ -107,7 +109,7 @@ fun AddPlantScreen(
             bitmap?.let {
                 Image(
                     bitmap = it.asImageBitmap(),
-                    contentDescription = "Slika rastline",
+                    contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
@@ -118,7 +120,7 @@ fun AddPlantScreen(
         }
 
         Card(
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             )
@@ -129,42 +131,33 @@ fun AddPlantScreen(
             ) {
                 PlantInput(
                     value = name,
-                    onValueChange = {
-                        name = it
-                        nameError = false
-                    },
-                    label = "Plant name",
+                    onValueChange = { name = it; nameError = false },
+                    label = stringResource(R.string.plant_name_label),
                     isError = nameError,
-                    errorText = "Name is required"
+                    errorText = stringResource(R.string.plant_name_error)
                 )
 
                 PlantInput(
                     value = species,
-                    onValueChange = {
-                        species = it
-                        speciesError = false
-                    },
-                    label = "Species",
+                    onValueChange = { species = it; speciesError = false },
+                    label = stringResource(R.string.species_label),
                     isError = speciesError,
-                    errorText = "Species is required"
+                    errorText = stringResource(R.string.species_error)
                 )
 
                 PlantInput(
                     value = wateringFrequencyDays,
-                    onValueChange = {
-                        wateringFrequencyDays = it
-                        wateringError = false
-                    },
-                    label = "Water every how many days?",
+                    onValueChange = { wateringFrequencyDays = it; wateringError = false },
+                    label = stringResource(R.string.watering_freq_label),
                     isError = wateringError,
-                    errorText = "Enter valid number of days",
+                    errorText = stringResource(R.string.watering_freq_error),
                     keyboardType = KeyboardType.Number
                 )
 
                 PlantInput(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = "Notes",
+                    label = stringResource(R.string.notes_label),
                     minLines = 3
                 )
             }
@@ -175,11 +168,9 @@ fun AddPlantScreen(
         Button(
             onClick = {
                 val wateringDays = wateringFrequencyDays.toIntOrNull()
-
                 nameError = name.isBlank()
                 speciesError = species.isBlank()
                 wateringError = wateringDays == null || wateringDays <= 0
-
                 if (nameError || speciesError || wateringError) return@Button
 
                 if (plantId == null) {
@@ -191,9 +182,7 @@ fun AddPlantScreen(
                         lastWateredDate = System.currentTimeMillis(),
                         notes = notes.trim()
                     )
-                    viewModel.insert(newPlant) { newId ->
-                        onPlantSaved(newId)
-                    }
+                    viewModel.insert(newPlant) { newId -> onPlantSaved(newId) }
                 } else {
                     val oldPlant = existingPlant ?: return@Button
                     val updatedPlant = oldPlant.copy(
@@ -201,23 +190,23 @@ fun AddPlantScreen(
                         species = species.trim(),
                         wateringFrequencyDays = wateringDays!!,
                         notes = notes.trim()
-                        // imageUri se ohrani iz obstoječe rastline
                     )
-                    viewModel.update(updatedPlant) {
-                        onPlantSaved(updatedPlant.id)
-                    }
+                    viewModel.update(updatedPlant) { onPlantSaved(updatedPlant.id) }
                 }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (plantId == null) "Save Plant" else "Update Plant")
+            Text(
+                if (plantId == null) stringResource(R.string.btn_save_plant)
+                else stringResource(R.string.btn_update_plant)
+            )
         }
 
         OutlinedButton(
             onClick = onNavigateToList,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Back to My Garden")
+            Text(stringResource(R.string.btn_back_to_garden))
         }
     }
 }
@@ -240,16 +229,14 @@ private fun PlantInput(
         minLines = minLines,
         isError = isError,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        supportingText = {
-            if (isError) Text(errorText)
-        },
+        supportingText = { if (isError) Text(errorText) },
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = SurfaceDarkSecondary,
             unfocusedContainerColor = SurfaceDarkSecondary,
             focusedBorderColor = SurfaceDarkSecondary,
             unfocusedBorderColor = SurfaceDarkSecondary
         ),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(18.dp),
         modifier = Modifier.fillMaxWidth()
     )
 }

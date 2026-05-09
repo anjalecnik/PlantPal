@@ -41,9 +41,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import si.um.feri.plantpalapp.R
 import si.um.feri.plantpalapp.viewmodel.PlantInfoState
 import si.um.feri.plantpalapp.viewmodel.PlantInfoViewModel
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
@@ -63,7 +65,6 @@ fun PlantDetailScreen(
     val infoViewModel: PlantInfoViewModel = viewModel()
     val infoState by infoViewModel.state.collectAsStateWithLifecycle()
 
-    // Fetch Wikipedia info when the plant species is known
     LaunchedEffect(plant?.species) {
         plant?.species?.let { species ->
             if (species.isNotBlank()) {
@@ -75,12 +76,12 @@ fun PlantDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(plant?.name ?: "Plant Details") },
+                title = { Text(plant?.name ?: stringResource(R.string.plant_details)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 }
@@ -101,7 +102,6 @@ fun PlantDetailScreen(
                     System.currentTimeMillis() - p.lastWateredDate
                 ).toInt()
 
-                // Plant image (if captured)
                 if (!p.imageUri.isNullOrBlank()) {
                     val bitmap by produceState<android.graphics.Bitmap?>(null, p.imageUri) {
                         value = withContext(Dispatchers.IO) {
@@ -111,7 +111,7 @@ fun PlantDetailScreen(
                     bitmap?.let {
                         Image(
                             bitmap = it.asImageBitmap(),
-                            contentDescription = "Plant image",
+                            contentDescription = null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(220.dp)
@@ -121,7 +121,6 @@ fun PlantDetailScreen(
                     }
                 }
 
-                // Basic info card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
@@ -133,30 +132,26 @@ fun PlantDetailScreen(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = p.name,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-
+                        Text(text = p.name, style = MaterialTheme.typography.headlineMedium)
                         Text(
                             text = p.species,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-
                         HorizontalDivider()
-
-                        DetailRow("Water every", "${p.wateringFrequencyDays} days")
-                        DetailRow("Last watered", dateFormat.format(Date(p.lastWateredDate)))
-                        DetailRow("Days since watering", "$daysSinceWatering")
-                        DetailRow("Added on", dateFormat.format(Date(p.createdAt)))
+                        DetailRow(
+                            stringResource(R.string.water_every),
+                            stringResource(R.string.every_n_days, p.wateringFrequencyDays)
+                        )
+                        DetailRow(stringResource(R.string.last_watered), dateFormat.format(Date(p.lastWateredDate)))
+                        DetailRow(stringResource(R.string.days_since_watering), "$daysSinceWatering")
+                        DetailRow(stringResource(R.string.added_on), dateFormat.format(Date(p.createdAt)))
                         if (p.notes.isNotBlank()) {
-                            DetailRow("Notes", p.notes)
+                            DetailRow(stringResource(R.string.notes), p.notes)
                         }
                     }
                 }
 
-                // Wikipedia info card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
@@ -169,7 +164,7 @@ fun PlantDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "About this species",
+                            text = stringResource(R.string.about_species),
                             style = MaterialTheme.typography.titleMedium
                         )
                         HorizontalDivider()
@@ -182,7 +177,7 @@ fun PlantDetailScreen(
                                 ) {
                                     CircularProgressIndicator(modifier = Modifier.size(20.dp))
                                     Text(
-                                        text = "Loading information...",
+                                        text = stringResource(R.string.loading_info),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -192,17 +187,14 @@ fun PlantDetailScreen(
                             is PlantInfoState.Success -> {
                                 Text(
                                     text = state.summary.extract,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
-                                state.summary.content_urls?.desktop?.page?.let { url ->
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "Source: Wikipedia",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = stringResource(R.string.source_wikipedia),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
 
                             is PlantInfoState.Error -> {
@@ -222,15 +214,13 @@ fun PlantDetailScreen(
                                         color = MaterialTheme.colorScheme.error
                                     )
                                 }
-                                TextButton(
-                                    onClick = { infoViewModel.retry(p.species) }
-                                ) {
+                                TextButton(onClick = { infoViewModel.retry(p.species) }) {
                                     Icon(
                                         Icons.Default.Refresh,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Text(" Retry")
+                                    Text(" ${stringResource(R.string.btn_retry)}")
                                 }
                             }
 
@@ -240,7 +230,7 @@ fun PlantDetailScreen(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-            } ?: Text("Plant not found.")
+            } ?: Text(stringResource(R.string.plant_not_found))
         }
     }
 }
@@ -256,9 +246,6 @@ private fun DetailRow(label: String, value: String) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge
-        )
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
     }
 }

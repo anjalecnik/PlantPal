@@ -19,6 +19,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import si.um.feri.plantpalapp.R
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +76,7 @@ class MainActivity : ComponentActivity() {
                                         icon = {
                                             Icon(Icons.Filled.Home, contentDescription = "Home")
                                         },
-                                        label = { Text("Home") }
+                                        label = { Text(stringResource(R.string.nav_home)) }
                                     )
 
                                     NavigationBarItem(
@@ -102,7 +104,7 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                         },
-                                        label = { Text("Scan") }
+                                        label = { Text(stringResource(R.string.nav_scan)) }
                                     )
 
                                     NavigationBarItem(
@@ -119,7 +121,7 @@ class MainActivity : ComponentActivity() {
                                                 contentDescription = "My Plants"
                                             )
                                         },
-                                        label = { Text("My Plants") }
+                                        label = { Text(stringResource(R.string.nav_my_plants)) }
                                     )
                                 }
                             }

@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -50,6 +53,7 @@ import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import si.um.feri.plantpalapp.R
 import si.um.feri.plantpalapp.data.Plant
 import si.um.feri.plantpalapp.ui.theme.SurfaceDarkSecondary
 import si.um.feri.plantpalapp.ui.theme.WarningOrange
@@ -79,7 +83,7 @@ fun PlantListScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.AddCircleOutline, contentDescription = "Dodaj rastlino")
+                Icon(Icons.Default.AddCircleOutline, contentDescription = stringResource(R.string.add_plant))
             }
         }
     ) { paddingValues ->
@@ -90,7 +94,7 @@ fun PlantListScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Text(
-                text = "My Garden",
+                text = stringResource(R.string.my_garden),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -100,7 +104,7 @@ fun PlantListScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search plants") },
+                placeholder = { Text(stringResource(R.string.search_plants)) },
                 leadingIcon = {
                     Icon(Icons.Default.Search, contentDescription = null)
                 },
@@ -149,17 +153,17 @@ private fun EmptyPlantsState(onGetStartedClick: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(24.dp)) {
             Text(
-                text = "No plants yet",
+                text = stringResource(R.string.no_plants_yet),
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Start by taking a photo of your plant.",
+                text = stringResource(R.string.no_plants_body),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(onClick = onGetStartedClick) {
-                Text("Get Started")
+                Text(stringResource(R.string.get_started))
             }
         }
     }
@@ -173,7 +177,10 @@ private fun PlantCard(
     onDeleteClick: () -> Unit
 ) {
     val daysLate = daysSince(plant.lastWateredDate) - plant.wateringFrequencyDays
-    val wateringText = if (daysLate > 0) "${daysLate}d late" else "On time"
+    val wateringText = if (daysLate > 0)
+        stringResource(R.string.watering_late, daysLate)
+    else
+        stringResource(R.string.watering_on_time)
 
     Card(
         modifier = Modifier
@@ -186,9 +193,7 @@ private fun PlantCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                verticalAlignment = Alignment.Top
-            ) {
+            Row(verticalAlignment = Alignment.Top) {
                 Box(
                     modifier = Modifier
                         .size(92.dp)
@@ -225,13 +230,8 @@ private fun PlantCard(
 
                 Spacer(modifier = Modifier.width(16.dp))
 
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = plant.name,
-                        style = MaterialTheme.typography.titleLarge
-                    )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = plant.name, style = MaterialTheme.typography.titleLarge)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = plant.species,
@@ -241,7 +241,7 @@ private fun PlantCard(
                 }
 
                 IconButton(onClick = onEditClick) {
-                    Icon(Icons.Default.MoreHoriz, contentDescription = "More")
+                    Icon(Icons.Default.MoreHoriz, contentDescription = stringResource(R.string.btn_edit))
                 }
             }
 
@@ -249,19 +249,15 @@ private fun PlantCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
             Spacer(modifier = Modifier.height(14.dp))
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = wateringText,
                     color = if (daysLate > 0) WarningOrange else MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleMedium
                 )
-
                 Spacer(modifier = Modifier.width(12.dp))
-
                 Text(
-                    text = "Every ${plant.wateringFrequencyDays}d",
+                    text = stringResource(R.string.every_n_days, plant.wateringFrequencyDays),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -274,10 +270,10 @@ private fun PlantCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 TextButton(onClick = onEditClick) {
-                    Text("Edit")
+                    Text(stringResource(R.string.btn_edit))
                 }
                 TextButton(onClick = onDeleteClick) {
-                    Text("Delete")
+                    Text(stringResource(R.string.btn_delete))
                 }
             }
         }
