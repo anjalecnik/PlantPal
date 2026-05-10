@@ -22,8 +22,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,7 +61,8 @@ import java.util.concurrent.TimeUnit
 fun PlantDetailScreen(
     viewModel: PlantViewModel,
     plantId: Int,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onDiagnoseDisease: (Int) -> Unit = {}
 ) {
     val plant by viewModel.getById(plantId).collectAsStateWithLifecycle(initialValue = null)
     val infoViewModel: PlantInfoViewModel = viewModel()
@@ -227,6 +230,19 @@ fun PlantDetailScreen(
                             else -> {}
                         }
                     }
+                }
+
+                // Disease diagnosis button
+                Button(
+                    onClick = { onDiagnoseDisease(p.id) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        Icons.Default.BugReport,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text("  ${stringResource(R.string.disease_btn_open)}")
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))

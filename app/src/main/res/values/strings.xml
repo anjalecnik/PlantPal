@@ -79,6 +79,28 @@
     <string name="error_prefix">Error: %1$s</string>
     <string name="camera_permission_denied">Camera permission was denied.</string>
 
+    <!-- Disease diagnosis screen -->
+    <string name="disease_title">Disease Diagnosis</string>
+    <string name="disease_btn_open">Diagnose with AI</string>
+    <string name="disease_btn_analyze">Analyze Plant Health</string>
+    <string name="disease_btn_reanalyze">Analyze again</string>
+    <string name="disease_analyzing">Analyzing with GPT-4o…</string>
+    <string name="disease_powered_by">Powered by OpenAI GPT-4o mini</string>
+    <string name="disease_result_title">Diagnosis Result</string>
+    <string name="disease_health_status">Health status</string>
+    <string name="disease_detected_issue">Detected issue</string>
+    <string name="disease_symptoms">Symptoms</string>
+    <string name="disease_treatment">Treatment</string>
+    <string name="disease_confidence">Confidence</string>
+    <string name="disease_no_image">No photo available for this plant. Edit the plant and add a photo first.</string>
+    <string name="disease_error_title">Diagnosis failed</string>
+    <string name="disease_no_api_key_title">OpenAI API key missing</string>
+    <string name="disease_no_api_key_body">Add OPENAI_API_KEY=sk-... to local.properties and rebuild the app. Get a key at platform.openai.com/api-keys.</string>
+    <string name="disease_btn_camera">Camera</string>
+    <string name="disease_btn_gallery">Gallery</string>
+    <string name="disease_pick_hint">Take a photo or choose one from the gallery to start diagnosis.</string>
+    <string name="disease_history_title">Previous analyses</string>
+
     <!-- Notifications -->
     <string name="notification_channel_name">Watering Reminders</string>
     <string name="notification_channel_desc">Daily reminders to water your plants</string>

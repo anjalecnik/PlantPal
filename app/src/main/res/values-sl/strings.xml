@@ -79,6 +79,28 @@
     <string name="error_prefix">Napaka: %1$s</string>
     <string name="camera_permission_denied">Dovoljenje za kamero je bilo zavrnjeno.</string>
 
+    <!-- Zaslon za diagnostiko bolezni -->
+    <string name="disease_title">Diagnostika bolezni</string>
+    <string name="disease_btn_open">Diagnosticiraj z AI</string>
+    <string name="disease_btn_analyze">Analiziraj zdravje rastline</string>
+    <string name="disease_btn_reanalyze">Analiziraj znova</string>
+    <string name="disease_analyzing">Analiziram z GPT-4o…</string>
+    <string name="disease_powered_by">Omogoča OpenAI GPT-4o mini</string>
+    <string name="disease_result_title">Rezultat diagnostike</string>
+    <string name="disease_health_status">Stanje zdravja</string>
+    <string name="disease_detected_issue">Zaznana težava</string>
+    <string name="disease_symptoms">Simptomi</string>
+    <string name="disease_treatment">Zdravljenje</string>
+    <string name="disease_confidence">Zanesljivost</string>
+    <string name="disease_no_image">Za to rastlino ni fotografije. Najprej uredi rastlino in dodaj fotografijo.</string>
+    <string name="disease_error_title">Diagnostika ni uspela</string>
+    <string name="disease_no_api_key_title">Manjka OpenAI API ključ</string>
+    <string name="disease_no_api_key_body">Dodaj OPENAI_API_KEY=sk-... v local.properties in znova zgradi aplikacijo. Ključ dobiš na platform.openai.com/api-keys.</string>
+    <string name="disease_btn_camera">Kamera</string>
+    <string name="disease_btn_gallery">Galerija</string>
+    <string name="disease_pick_hint">Fotografiraj rastlino ali izberi sliko iz galerije za diagnostiko.</string>
+    <string name="disease_history_title">Prejšnje analize</string>
+
     <!-- Obvestila -->
     <string name="notification_channel_name">Opomniki za zalivanje</string>
     <string name="notification_channel_desc">Dnevni opomniki za zalivanje rastlin</string>

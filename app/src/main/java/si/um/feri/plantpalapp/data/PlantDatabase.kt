@@ -6,13 +6,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [Plant::class],
-    version = 1,
+    entities = [Plant::class, DiagnosisRecord::class],
+    version = 2,
     exportSchema = false
 )
 abstract class PlantDatabase : RoomDatabase() {
 
     abstract fun plantDao(): PlantDao
+    abstract fun diagnosisRecordDao(): DiagnosisRecordDao
 
     companion object {
         @Volatile

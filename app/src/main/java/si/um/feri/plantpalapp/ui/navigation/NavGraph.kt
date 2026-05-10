@@ -11,6 +11,7 @@ import si.um.feri.plantpalapp.ui.screens.AddPlantScreen
 import si.um.feri.plantpalapp.ui.screens.DiagnoseScreen
 import si.um.feri.plantpalapp.ui.screens.HomeScreen
 import si.um.feri.plantpalapp.ui.screens.PlantDetailScreen
+import si.um.feri.plantpalapp.ui.screens.PlantDiseaseScreen
 import si.um.feri.plantpalapp.ui.screens.PlantListScreen
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
 
@@ -21,6 +22,7 @@ object Routes {
     const val DIAGNOSE = "diagnose"
     const val PLANT_DETAIL = "plant_detail"
     const val EDIT_PLANT = "edit_plant"
+    const val PLANT_DISEASE = "plant_disease"
 }
 
 @Composable
@@ -138,6 +140,9 @@ fun PlantNavHost(
                 plantId = plantId,
                 onNavigateBack = {
                     navController.popBackStack()
+                },
+                onDiagnoseDisease = { id ->
+                    navController.navigate("${Routes.PLANT_DISEASE}/$id")
                 }
             )
         }
@@ -161,6 +166,25 @@ fun PlantNavHost(
                     }
                 },
                 onNavigateToList = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = "${Routes.PLANT_DISEASE}/{plantId}",
+            arguments = listOf(
+                navArgument("plantId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val plantId = backStackEntry.arguments?.getInt("plantId") ?: return@composable
+
+            PlantDiseaseScreen(
+                plantViewModel = viewModel,
+                plantId = plantId,
+                onNavigateBack = {
                     navController.popBackStack()
                 }
             )
