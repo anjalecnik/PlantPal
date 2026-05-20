@@ -28,4 +28,14 @@ interface PlantDao {
 
     @Query("SELECT * FROM plants ORDER BY createdAt DESC")
     suspend fun getAllPlantsList(): List<Plant>
+
+    // Za Firebase sync
+    @Query("SELECT * FROM plants WHERE id = :id LIMIT 1")
+    suspend fun getByIdOnce(id: Int): Plant?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWithId(plant: Plant)
+
+    @Query("DELETE FROM plants WHERE id = :id")
+    suspend fun deleteById(id: Int)
 }

@@ -32,11 +32,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import si.um.feri.plantpalapp.R
 import si.um.feri.plantpalapp.data.Plant
 import si.um.feri.plantpalapp.ui.theme.WarningOrange
 import si.um.feri.plantpalapp.viewmodel.PlantViewModel
+import si.um.feri.plantpalapp.viewmodel.SyncStatus
 import java.util.concurrent.TimeUnit
 
 @Composable
@@ -48,6 +53,7 @@ fun HomeScreen(
     onWaterPlant: (Plant) -> Unit
 ) {
     val plants by viewModel.allPlants.collectAsStateWithLifecycle()
+    val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
 
     val overduePlants = plants.filter { plant ->
         val daysSince = TimeUnit.MILLISECONDS.toDays(
@@ -79,17 +85,44 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = stringResource(R.string.app_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.app_tagline),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                // Firebase sync status icon
+                when (syncStatus) {
+                    is SyncStatus.Syncing -> CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                    is SyncStatus.Connected -> Icon(
+                        Icons.Default.Cloud,
+                        contentDescription = "Synced",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    is SyncStatus.Error -> Icon(
+                        Icons.Default.CloudOff,
+                        contentDescription = "Sync error",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    else -> Unit
+                }
+            }
         }
 
         if (plants.isEmpty()) {
